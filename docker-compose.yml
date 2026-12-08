@@ -1,0 +1,121 @@
+# BIT–CNII 2026 — production stack
+#
+#   cp .env.example .env    # then edit every value marked CHANGE ME
+#   docker compose up -d --build
+#
+# Services
+#   db       PostgreSQL 16 (only with COMPOSE_PROFILES=localdb; omit it to use an external database)
+#   migrate  one-off release task: prisma migrate deploy + idempotent seed (first Super Administrator)
+#   api      NestJS API (non-root), uploads on the "uploads" volume
+#   web      Nginx serving the SPA and proxying /api to the API (non-root, port 8080 in the container)
+#
+# TLS is terminated in front of "web" (host Nginx, Traefik, Caddy or a load balancer). See docs/DEPLOYMENT.md.
+
+x-db-env: &db-env
+  DATABASE_URL: ${DATABASE_URL:-}
+  DBASE_HOST: ${DBASE_HOST:-db}
+  DBASE_PORT: ${DBASE_PORT:-5432}
+  DBASE_USER: ${DBASE_USER:-}
+  DBASE_PASSWORD: ${DBASE_PASSWORD:-}
+  DBASE_NAME: ${DBASE_NAME:-bit_cnii}
+  DBASE_SSLMODE: ${DBASE_SSLMODE:-}
+
+x-app-env: &app-env
+  NODE_ENV: production
+  SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET in .env}
+  FRONTEND_URL: ${FRONTEND_URL:?set FRONTEND_URL in .env}
+  PUBLIC_APP_URL: ${PUBLIC_APP_URL:-}
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  TRUST_PROXY: ${TRUST_PROXY:-true}
+  COOKIE_SECURE: ${COOKIE_SECURE:-true}
+  ENABLE_SWAGGER: ${ENABLE_SWAGGER:-false}
+  EVENT_TIMEZONE: ${EVENT_TIMEZONE:-Africa/Lagos}
+  UPLOAD_MAX_MB: ${UPLOAD_MAX_MB:-20}
+  SESSION_IDLE_MINUTES: ${SESSION_IDLE_MINUTES:-60}
+  SESSION_ABSOLUTE_HOURS: ${SESSION_ABSOLUTE_HOURS:-12}
+  LOGIN_MAX_ATTEMPTS: ${LOGIN_MAX_ATTEMPTS:-5}
+  LOGIN_LOCK_MINUTES: ${LOGIN_LOCK_MINUTES:-15}
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  MAIL_FROM: ${MAIL_FROM:-}
+
+services:
+  db:
+    image: postgres:16-alpine
+    profiles: ["localdb"]
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DBASE_USER}
+      POSTGRES_PASSWORD: ${DBASE_PASSWORD}
+      POSTGRES_DB: ${DBASE_NAME:-bit_cnii}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    # Not published to the host. Uncomment for administration from the host only:
+    # ports: ["127.0.0.1:5432:5432"]
+
+  migrate:
+    build:
+      context: ./backend
+      target: build
+    image: bit-cnii-migrate:${APP_VERSION:-latest}
+    restart: "no"
+    environment:
+      <<: [*db-env]
+      NODE_ENV: production
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL in .env}
+      ADMIN_INITIAL_PASSWORD: ${ADMIN_INITIAL_PASSWORD:?set ADMIN_INITIAL_PASSWORD in .env}
+      ADMIN_FULL_NAME: ${ADMIN_FULL_NAME:-System Administrator}
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    image: bit-cnii-api:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      <<: [*db-env, *app-env]
+      PORT: 3000
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      db:
+        condition: service_healthy
+        required: false
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+  web:
+    build:
+      context: ./frontend
+    image: bit-cnii-web:${APP_VERSION:-latest}
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: api:3000
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+
+volumes:
+  pgdata:
+  uploads:
