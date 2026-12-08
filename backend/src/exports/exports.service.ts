@@ -20,6 +20,8 @@ const GREEN = '#0B6B3A';
 interface Column {
   header: string;
   width: number; // Excel character width; PDF uses relative weights
+  /** PDF relative weight when it should differ from the Excel width (narrow landscape page). */
+  pdf?: number;
   value: (r: Row) => string;
 }
 
@@ -30,26 +32,26 @@ const fmtDateTime = (d: Date | string | null) =>
 
 const COLUMNS: Record<ReportType, Column[]> = {
   participants: [
-    { header: 'Reg. Number', width: 18, value: (r) => r.registrationNumber },
-    { header: 'Title', width: 8, value: (r) => r.title ?? '' },
+    { header: 'Reg. Number', width: 18, pdf: 24, value: (r) => r.registrationNumber },
+    { header: 'Title', width: 8, pdf: 9, value: (r) => r.title ?? '' },
     { header: 'Full Name', width: 28, value: (r) => r.fullName },
-    { header: 'Designation', width: 24, value: (r) => r.designation },
+    { header: 'Designation', width: 24, pdf: 21, value: (r) => r.designation },
     { header: 'Organisation', width: 30, value: (r) => r.organisationName },
-    { header: 'Stakeholder Sector', width: 28, value: (r) => r.sector?.label ?? '' },
+    { header: 'Stakeholder Sector', width: 28, pdf: 25, value: (r) => r.sector?.label ?? '' },
     { header: 'LGA', width: 18, value: (r) => r.lga?.label ?? '' },
-    { header: 'Email', width: 28, value: (r) => r.email ?? '' },
-    { header: 'Phone', width: 16, value: (r) => r.phone ?? '' },
+    { header: 'Email', width: 28, pdf: 24, value: (r) => r.email ?? '' },
+    { header: 'Phone', width: 16, pdf: 23, value: (r) => r.phone ?? '' },
     { header: 'Registered', width: 18, value: (r) => fmtDateTime(r.createdAt) },
-    { header: 'Status', width: 12, value: (r) => r.status },
-    { header: 'Checked In', width: 10, value: (r) => (r.checkedIn ? 'Yes' : 'No') },
+    { header: 'Status', width: 12, pdf: 17, value: (r) => r.status },
+    { header: 'Checked In', width: 10, pdf: 15, value: (r) => (r.checkedIn ? 'Yes' : 'No') },
   ],
   checkins: [
-    { header: 'Reg. Number', width: 18, value: (r) => r.registrationNumber },
+    { header: 'Reg. Number', width: 18, pdf: 24, value: (r) => r.registrationNumber },
     { header: 'Full Name', width: 28, value: (r) => [r.title, r.fullName].filter(Boolean).join(' ') },
     { header: 'Organisation', width: 30, value: (r) => r.organisationName },
     { header: 'Stakeholder Sector', width: 28, value: (r) => r.sector?.label ?? '' },
     { header: 'LGA', width: 18, value: (r) => r.lga?.label ?? '' },
-    { header: 'Checked In', width: 10, value: (r) => (r.checkedIn ? 'Yes' : 'No') },
+    { header: 'Checked In', width: 10, pdf: 15, value: (r) => (r.checkedIn ? 'Yes' : 'No') },
     { header: 'Check-in Time', width: 18, value: (r) => fmtDateTime(r.checkedInAt) },
     { header: 'Checked In By', width: 22, value: (r) => r.checkedInBy?.fullName ?? '' },
   ],
@@ -207,16 +209,27 @@ export class ExportsService {
 
       const left = doc.page.margins.left;
       const width = doc.page.width - left - doc.page.margins.right;
-      const logo = path.resolve(process.cwd(), 'assets/brand/bit-logo.jpeg');
+      // Official logos (Ogun State, BIT, NCC); any missing file is simply skipped.
+      const LOGO = 44;
+      const logos = [
+        { file: 'ogun-crest.jpg', shape: 'circle' },
+        { file: 'bit-logo.jpeg', shape: 'circle' },
+        { file: 'ncc-logo.jpg', shape: 'rounded' },
+      ].map((l) => ({ ...l, path: path.resolve(process.cwd(), 'assets/brand', l.file) })).filter((l) => existsSync(l.path));
 
       // Title block (first page)
       let y = doc.page.margins.top;
-      if (existsSync(logo)) {
-        doc.save().circle(left + 24, y + 24, 23).clip().image(logo, left, y, { width: 48, height: 48 }).restore();
+      let lx = left;
+      for (const l of logos) {
+        doc.save();
+        if (l.shape === 'circle') doc.circle(lx + LOGO / 2, y + LOGO / 2, LOGO / 2 - 1).clip();
+        else doc.roundedRect(lx, y, LOGO, LOGO, 5).clip();
+        doc.image(l.path, lx, y, { cover: [LOGO, LOGO], align: 'center', valign: 'center' }).restore();
+        lx += LOGO + 6;
       }
-      const tx = left + 60;
-      doc.font('bold').fontSize(12).fillColor(GREEN).text(event.title, tx, y, { width: width - 60 });
-      doc.font('body').fontSize(8.5).fillColor('#334155').text(`Organised by ${event.organisers}`, tx, doc.y + 2, { width: width - 60 });
+      const tx = logos.length ? lx + 6 : left;
+      doc.font('bold').fontSize(12).fillColor(GREEN).text(event.title, tx, y, { width: width - (tx - left) });
+      doc.font('body').fontSize(8.5).fillColor('#334155').text(`Organised by ${event.organisers}`, tx, doc.y + 2, { width: width - (tx - left) });
       y = Math.max(doc.y, y + 50) + 8;
       doc.font('bold').fontSize(11).fillColor('#0f172a').text(`${title}`, left, y);
       doc.font('body').fontSize(8).fillColor('#475569')
@@ -226,9 +239,9 @@ export class ExportsService {
 
       // Table
       const fontSize = report === 'checkins' ? 8 : 7;
-      const totalWeight = columns.reduce((s, c) => s + c.width, 0) + 4;
+      const totalWeight = columns.reduce((s, c) => s + (c.pdf ?? c.width), 0) + 4;
       const numW = (4 / totalWeight) * width;
-      const colW = columns.map((c) => (c.width / totalWeight) * width);
+      const colW = columns.map((c) => ((c.pdf ?? c.width) / totalWeight) * width);
       const pad = 3;
       const bottom = () => doc.page.height - doc.page.margins.bottom;
 

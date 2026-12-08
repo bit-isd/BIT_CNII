@@ -74,7 +74,7 @@ See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for TLS, external PostgreSQL, upgra
 
 ## Branding
 
-Only the BIT logo (`frontend/public/brand/bit-logo.jpeg`) is included. The Ogun State crest and NCC logo are
-**not** included and show as text placeholders until official files are supplied — see
-`frontend/public/brand/README.md`. Event content, the legal framework text and contact details are editable in
-the admin portal and must be checked against official, approved sources before going live.
+Official logos are in `frontend/public/brand/` (Ogun State crest, BIT, NCC) and, for PDF reports, in
+`backend/assets/brand/`. To replace one, keep the file name (or update `frontend/src/lib/brand.ts`) and rebuild.
+Event content, the legal framework text and contact details are editable in the admin portal and must be checked
+against official, approved sources before going live.

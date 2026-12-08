@@ -9,7 +9,6 @@ import { cn } from '@/lib/utils';
 export function Logo({ which, className, size = 40 }: { which: BrandKey; className?: string; size?: number }) {
   const b = BRAND[which];
   const [failed, setFailed] = useState(false);
-  const circular = 'circular' in b && b.circular;
   if (failed) {
     return (
       <span
@@ -31,7 +30,7 @@ export function Logo({ which, className, size = 40 }: { which: BrandKey; classNa
       width={size}
       height={size}
       onError={() => setFailed(true)}
-      className={cn('shrink-0 object-contain', circular && 'rounded-full object-cover', className)}
+      className={cn('shrink-0 object-cover', b.shape === 'circle' ? 'rounded-full' : 'rounded-md', className)}
       style={{ width: size, height: size }}
       draggable={false}
     />

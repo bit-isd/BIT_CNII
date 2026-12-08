@@ -80,4 +80,3 @@ chart/PDF libraries loaded on the public site, required event fields labelled "o
 * The public JavaScript entry bundle is about 509 kB (159 kB gzipped); admin screens, charts, PDF and QR scanner
   libraries load on demand.
 * Per-IP rate limits can affect many people registering from one shared network (see SECURITY.md).
-* Ogun State crest and NCC logo files were not provided; text placeholders are shown.

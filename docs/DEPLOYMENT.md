@@ -83,7 +83,7 @@ camera-based QR scanner on phones.
 4. **Event settings**: confirm event details, venue, contact desk, registration open/close times, duplicate
    rules, privacy notice and policy (reviewed by the data protection officer). **Website content**: check the
    background/legal text against official documents.
-5. Supply the Ogun State crest and NCC logo (see `frontend/public/brand/README.md`) and rebuild `web`.
+5. Logos are already included. To replace one, see `frontend/public/brand/README.md`, then rebuild `web` and `api`.
 
 ## 5. Operations
 
