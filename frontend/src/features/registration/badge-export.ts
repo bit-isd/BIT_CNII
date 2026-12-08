@@ -11,10 +11,18 @@ async function render(node: HTMLElement) {
   return toPng(node, { pixelRatio: 3, cacheBust: true, backgroundColor: '#ffffff' });
 }
 
+/** Decode a data: URL without fetch(), which the production CSP (connect-src 'self') blocks. */
+export function dataUrlToBlob(dataUrl: string): Blob {
+  const [head, b64] = dataUrl.split(',', 2);
+  const type = /^data:([^;,]+)/.exec(head)?.[1] ?? 'application/octet-stream';
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
+
 export async function downloadBadgePng(node: HTMLElement, regNo: string) {
-  const dataUrl = await render(node);
-  const blob = await (await fetch(dataUrl)).blob();
-  saveBlob(blob, `${regNo}-badge.png`);
+  saveBlob(dataUrlToBlob(await render(node)), `${regNo}-badge.png`);
 }
 
 /** A6 portrait PDF containing the badge image, centred, at print resolution. */

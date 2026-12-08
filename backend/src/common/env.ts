@@ -57,7 +57,10 @@ export type AppEnv = z.infer<typeof schema> & { PUBLIC_APP_URL: string; corsOrig
 let cached: AppEnv | undefined;
 
 export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
-  const parsed = schema.safeParse({ ...source, DATABASE_URL: resolveDatabaseUrl(source) });
+  // docker compose passes optional settings left blank in .env as "" rather than leaving them unset;
+  // treat blank values as unset so defaults and optional rules apply.
+  const present = Object.fromEntries(Object.entries(source).filter(([, v]) => v !== undefined && v.trim() !== ''));
+  const parsed = schema.safeParse({ ...present, DATABASE_URL: resolveDatabaseUrl(present) });
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Invalid environment configuration:\n${issues}`);

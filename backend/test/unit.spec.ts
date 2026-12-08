@@ -5,6 +5,7 @@ import { parseCode } from '../src/check-ins/check-ins.service';
 import { isStrongPassword } from '../src/common/password';
 import { lagosToday, lagosWeekStart } from '../src/analytics/analytics.service';
 import { PublicRegistrationSchema } from '../src/registration/registration.schemas';
+import { loadEnv } from '../src/common/env';
 
 describe('normalisePhone', () => {
   it.each([
@@ -107,5 +108,29 @@ describe('public registration schema', () => {
     expect(r.status).toBeUndefined();
     expect(r.checkedIn).toBeUndefined();
     expect(r.registrationNumber).toBeUndefined();
+  });
+});
+
+describe('environment configuration', () => {
+  const base = {
+    NODE_ENV: 'production' as const,
+    DBASE_HOST: 'db',
+    DBASE_USER: 'bit_cnii',
+    DBASE_PASSWORD: 'p@ss word',
+    DBASE_NAME: 'bit_cnii',
+    SESSION_SECRET: 'Zq8vN3kLw7Rt2Yb6Hm1Pc5Xf9Gj4Ds0Ua8Ke3Wn7Qo2',
+    FRONTEND_URL: 'https://cnii.example.org',
+  };
+
+  it('treats blank optional values (as docker compose passes them) as unset', () => {
+    const e = loadEnv({ ...base, PUBLIC_APP_URL: '', SMTP_PORT: '', SMTP_HOST: '', CORS_ORIGINS: '', DATABASE_URL: '', DBASE_PORT: '', DBASE_SSLMODE: '' });
+    expect(e.PUBLIC_APP_URL).toBe('https://cnii.example.org');
+    expect(e.SMTP_PORT).toBeUndefined();
+    expect(e.corsOrigins).toEqual(['https://cnii.example.org']);
+    expect(e.DATABASE_URL).toBe('postgresql://bit_cnii:p%40ss%20word@db:5432/bit_cnii?schema=public');
+  });
+
+  it('still rejects values that are set but invalid', () => {
+    expect(() => loadEnv({ ...base, PUBLIC_APP_URL: 'not a url' })).toThrow(/PUBLIC_APP_URL/);
   });
 });

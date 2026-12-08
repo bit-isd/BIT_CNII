@@ -1,5 +1,6 @@
 import { computeCountdown } from './Countdown';
 import { looksLikePhone, registrationSchema, toPayload } from './schema';
+import { dataUrlToBlob } from './badge-export';
 
 const valid = {
   firstName: 'Adébáyọ̀', lastName: "O'Neil-Ògún", designation: 'Director, ICT', phone: '0803 123 4567',
@@ -59,5 +60,21 @@ describe('countdown', () => {
     expect(computeCountdown(new Date('2026-12-21T08:00:00+01:00'), start, end).phase).toBe('today');
     expect(computeCountdown(new Date('2026-12-21T11:00:00+01:00'), start, end).phase).toBe('live');
     expect(computeCountdown(new Date('2026-12-21T15:00:00+01:00'), start, end).phase).toBe('ended');
+  });
+});
+
+describe('dataUrlToBlob', () => {
+  it('decodes a base64 data URL without using fetch (blocked by the production CSP)', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const blob = dataUrlToBlob('data:image/png;base64,iVBORw0KGgo=');
+    expect(blob.type).toBe('image/png');
+    const buf = await new Promise<ArrayBuffer>((resolve) => {
+      const r = new FileReader();
+      r.onload = () => resolve(r.result as ArrayBuffer);
+      r.readAsArrayBuffer(blob);
+    });
+    expect(Array.from(new Uint8Array(buf))).toEqual([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+    expect(fetchSpy).not.toHaveBeenCalled();
+    fetchSpy.mockRestore();
   });
 });
