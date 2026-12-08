@@ -1,0 +1,111 @@
+import { normalisePhone, maskEmail, maskPhone, cleanText, formatRegistrationNumber } from '../src/common/util';
+import { validateUpload } from '../src/event-materials/file-validation';
+import { safeCell, toCsv } from '../src/exports/exports.service';
+import { parseCode } from '../src/check-ins/check-ins.service';
+import { isStrongPassword } from '../src/common/password';
+import { lagosToday, lagosWeekStart } from '../src/analytics/analytics.service';
+import { PublicRegistrationSchema } from '../src/registration/registration.schemas';
+
+describe('normalisePhone', () => {
+  it.each([
+    ['08031234567', '+2348031234567'],
+    ['0803 123 4567', '+2348031234567'],
+    ['+234 803 123 4567', '+2348031234567'],
+    ['2348031234567', '+2348031234567'],
+    ['8031234567', '+2348031234567'],
+    ['00447911123456', '+447911123456'],
+    ['+1 (202) 555-0143', '+12025550143'],
+  ])('%s -> %s', (raw, expected) => expect(normalisePhone(raw)).toBe(expected));
+
+  it.each(['123', 'abc', '080312', '+234 0803 123 4567 999', ''])('rejects %p', (raw) => expect(normalisePhone(raw)).toBeNull());
+});
+
+describe('text helpers', () => {
+  it('cleans control characters and angle brackets', () => expect(cleanText('  <b>Hi</b>\u0000  there ')).toBe('bHi/b there'));
+  it('masks contact details', () => {
+    expect(maskEmail('john.doe@ogunstate.gov.ng')).toBe('j***@o***.gov.ng');
+    expect(maskPhone('+2348031234567')).toBe('+234803****67');
+  });
+  it('formats registration numbers', () => expect(formatRegistrationNumber('BITCNII26', 42)).toBe('BITCNII26-000042'));
+});
+
+describe('password policy', () => {
+  it('requires length and character classes', () => {
+    expect(isStrongPassword('short1!A')).toBe(false);
+    expect(isStrongPassword('alllowercase123!')).toBe(false);
+    expect(isStrongPassword('Str0ng!Passw0rd#')).toBe(true);
+  });
+});
+
+describe('validateUpload', () => {
+  const all = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
+  it('accepts a real PDF', () => expect(validateUpload('a.pdf', Buffer.from('%PDF-1.7\n...'), all)).toMatchObject({ ok: true, extension: 'pdf' }));
+  it('rejects an executable renamed to .pdf', () => expect(validateUpload('a.pdf', Buffer.from('MZ\x90\x00\x03\x00\x00\x00rest'), all).ok).toBe(false));
+  it('rejects disallowed extensions', () => expect(validateUpload('a.exe', Buffer.from('MZ\x90\x00\x03\x00\x00\x00'), all).ok).toBe(false));
+  it('rejects html', () => expect(validateUpload('a.html', Buffer.from('<html></html>'), all).ok).toBe(false));
+  it('accepts OOXML with the right directory', () => {
+    const buf = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from('....[Content_Types].xml....word/document.xml')]);
+    expect(validateUpload('a.docx', buf, all).ok).toBe(true);
+    expect(validateUpload('a.xlsx', buf, all).ok).toBe(false);
+  });
+  it('rejects macro-enabled OOXML', () => {
+    const buf = Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.from('[Content_Types].xml word/vbaProject.bin')]);
+    expect(validateUpload('a.docx', buf, all).ok).toBe(false);
+  });
+  it('respects the configured allow-list', () => expect(validateUpload('a.pdf', Buffer.from('%PDF-1.7'), ['docx']).ok).toBe(false));
+});
+
+describe('CSV export safety', () => {
+  it('neutralises formula injection', () => {
+    expect(safeCell('=HYPERLINK("x")')).toBe(`'=HYPERLINK("x")`);
+    expect(safeCell('+234803')).toBe(`'+234803`);
+    expect(safeCell('Normal')).toBe('Normal');
+  });
+  it('quotes commas, quotes and newlines and adds a BOM', () => {
+    const csv = toCsv(['a', 'b'], [['x,y', 'he said "hi"']]);
+    expect(csv.startsWith('﻿')).toBe(true);
+    expect(csv).toContain('"x,y","he said ""hi"""');
+  });
+});
+
+describe('check-in code parsing', () => {
+  const token = 'abcdefghijklmnopqrstuvwxyz012345';
+  it('extracts a token from a verification URL', () => expect(parseCode(`https://x.gov.ng/verify/${token}`)).toEqual({ token }));
+  it('accepts a bare token', () => expect(parseCode(token)).toEqual({ token }));
+  it('accepts a registration number (case-insensitive)', () => expect(parseCode('bitcnii26-000123')).toEqual({ registrationNumber: 'BITCNII26-000123' }));
+  it('rejects garbage', () => expect(parseCode('hello world')).toEqual({}));
+});
+
+describe('Lagos calendar helpers', () => {
+  it('uses Africa/Lagos for "today"', () => {
+    // 23:30 UTC on 20 Dec is 00:30 on 21 Dec in Lagos
+    expect(lagosToday(new Date('2026-12-20T23:30:00Z'))).toBe('2026-12-21');
+  });
+  it('finds Monday of the week', () => expect(lagosWeekStart(new Date('2026-12-24T12:00:00Z'))).toBe('2026-12-21'));
+});
+
+describe('public registration schema', () => {
+  const base = {
+    firstName: 'Ṣẹgun', lastName: "O'Brien-Adébáyọ̀", designation: 'Director', phone: '0803 123 4567',
+    sectorId: '3f1b4d2a-1c2d-4e5f-8a9b-0c1d2e3f4a5b', lgaId: '3f1b4d2a-1c2d-4e5f-8a9b-0c1d2e3f4a5c',
+    organisationName: 'BIT', privacyAccepted: true,
+  };
+  it('accepts Yoruba diacritics and normalises phone/email', () => {
+    const r = PublicRegistrationSchema.parse({ ...base, email: ' Some.One@Example.GOV.ng ' });
+    expect(r.phone).toBe('+2348031234567');
+    expect(r.email).toBe('some.one@example.gov.ng');
+    expect(r.firstName).toBe('Ṣẹgun');
+  });
+  it('requires an organisation', () => {
+    const r = PublicRegistrationSchema.safeParse({ ...base, organisationName: undefined });
+    expect(r.success).toBe(false);
+  });
+  it('rejects script injection in names', () => expect(PublicRegistrationSchema.safeParse({ ...base, firstName: '<script>alert(1)</script>' }).success).toBe(false));
+  it('rejects a filled honeypot', () => expect(PublicRegistrationSchema.safeParse({ ...base, website: 'spam' }).success).toBe(false));
+  it('strips unknown fields (mass assignment)', () => {
+    const r = PublicRegistrationSchema.parse({ ...base, status: 'CANCELLED', checkedIn: true, registrationNumber: 'X' }) as Record<string, unknown>;
+    expect(r.status).toBeUndefined();
+    expect(r.checkedIn).toBeUndefined();
+    expect(r.registrationNumber).toBeUndefined();
+  });
+});

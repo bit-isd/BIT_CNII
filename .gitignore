@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Builds
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment / secrets — never commit
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.test
+frontend/.env.local
+
+# Uploaded documents (persisted via Docker volume in deployments)
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/test-uploads/
+
+# Backups
+backups/
+*.dump
+*.sql.gz
+
+# Test artefacts
+frontend/playwright-report/
+frontend/test-results/
+e2e/playwright-report/
+e2e/test-results/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.log
