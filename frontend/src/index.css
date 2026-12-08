@@ -1,0 +1,138 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    /* Ogun State green #0B6B3A */
+    --primary: 149 81% 23%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 140 20% 95%;
+    --secondary-foreground: 149 60% 18%;
+    /* Gold #C9A227 (text-safe darker shade used for small text) */
+    --gold: 45 68% 47%;
+    --gold-foreground: 222 47% 11%;
+    --muted: 210 30% 96%;
+    --muted-foreground: 215 19% 35%;
+    --accent: 140 25% 93%;
+    --accent-foreground: 149 60% 18%;
+    --destructive: 0 72% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 149 70% 30%;
+    --success-foreground: 0 0% 100%;
+    --warning: 38 92% 40%;
+    --warning-foreground: 0 0% 100%;
+    --border: 214 25% 88%;
+    --input: 214 25% 80%;
+    --ring: 149 81% 28%;
+    --radius: 0.6rem;
+  }
+
+  .dark {
+    --background: 222 47% 7%;
+    --foreground: 210 30% 96%;
+    --card: 222 40% 10%;
+    --card-foreground: 210 30% 96%;
+    --popover: 222 40% 10%;
+    --popover-foreground: 210 30% 96%;
+    --primary: 148 58% 42%;
+    --primary-foreground: 222 47% 7%;
+    --secondary: 222 30% 16%;
+    --secondary-foreground: 210 30% 96%;
+    --gold: 45 75% 55%;
+    --gold-foreground: 222 47% 7%;
+    --muted: 222 30% 15%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 222 30% 17%;
+    --accent-foreground: 210 30% 96%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 148 58% 45%;
+    --success-foreground: 222 47% 7%;
+    --warning: 38 92% 55%;
+    --warning-foreground: 222 47% 7%;
+    --border: 222 25% 22%;
+    --input: 222 25% 28%;
+    --ring: 148 58% 45%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+  /* Anchored sections clear the sticky header */
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+  /* Prevent iOS zoom on focus: form controls must be at least 16px */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+  @media (min-width: 768px) {
+    input,
+    select,
+    textarea {
+      font-size: 0.9375rem;
+    }
+  }
+}
+
+@layer components {
+  .section-title {
+    @apply text-2xl font-bold tracking-tight text-foreground sm:text-3xl;
+  }
+  .section-kicker {
+    @apply mb-2 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.18em] text-primary;
+  }
+  .gold-rule {
+    @apply h-1 w-16 rounded-full bg-gold;
+  }
+  .focus-ring {
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background;
+  }
+}
+
+/* Printing the digital badge: print only the badge, sized to fit one page. */
+@media print {
+  @page {
+    size: A6 portrait;
+    margin: 6mm;
+  }
+  body * {
+    visibility: hidden !important;
+  }
+  #print-badge,
+  #print-badge * {
+    visibility: visible !important;
+  }
+  #print-badge {
+    position: absolute;
+    inset: 0;
+    margin: 0 auto;
+    box-shadow: none !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

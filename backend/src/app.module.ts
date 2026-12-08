@@ -82,6 +82,6 @@ import { MaintenanceService } from './common/maintenance.service';
 })
 export class AppModule implements NestModule {
   configure(consumer: MiddlewareConsumer) {
-    consumer.apply(OriginCheckMiddleware).forRoutes('*');
+    consumer.apply(OriginCheckMiddleware).forRoutes('{*path}');
   }
 }

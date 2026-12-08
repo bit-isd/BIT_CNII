@@ -1,0 +1,293 @@
+{
+ "titles": [
+  {
+   "id": "1a882393-5b1d-42c2-9d09-36c9670862b5",
+   "label": "Mr.",
+   "requiresDetail": false
+  },
+  {
+   "id": "51f3bd0d-96cf-4392-8647-dc4c2f132225",
+   "label": "Mrs.",
+   "requiresDetail": false
+  },
+  {
+   "id": "714d933d-ca3f-4369-9c3c-d990aae92682",
+   "label": "Miss.",
+   "requiresDetail": false
+  },
+  {
+   "id": "e1bfc6e7-5820-4651-9848-e850c6d06a9f",
+   "label": "Dr.",
+   "requiresDetail": false
+  },
+  {
+   "id": "46667801-4095-4e42-9481-83304a659c09",
+   "label": "Prof.",
+   "requiresDetail": false
+  },
+  {
+   "id": "a3e85743-89e6-46e7-a60f-1f05c9989d0c",
+   "label": "Engr.",
+   "requiresDetail": false
+  },
+  {
+   "id": "f6d2de66-dc34-467d-b2b3-228671a7582a",
+   "label": "Other",
+   "requiresDetail": true
+  }
+ ],
+ "sectors": [
+  {
+   "id": "1387d280-3b2c-4bb7-a3cc-9ccefc044d22",
+   "label": "State Ministry / Agency (MDA)",
+   "requiresDetail": false
+  },
+  {
+   "id": "7e8c9c08-e0c4-4091-9530-20aec5503d4f",
+   "label": "Local Government Administration (LGA)",
+   "requiresDetail": false
+  },
+  {
+   "id": "7a7ff186-af1e-4e21-b0fb-e7e00b1b65e6",
+   "label": "Community & Estate Landlords Association",
+   "requiresDetail": false
+  },
+  {
+   "id": "727baee2-9c2b-4b62-91f6-ecb348664313",
+   "label": "Security Agency / Law Enforcement",
+   "requiresDetail": false
+  },
+  {
+   "id": "8ebbc692-141f-41aa-8b1e-37c916ad74e6",
+   "label": "Telecom Operator / Infrastructure Owner / ISP",
+   "requiresDetail": false
+  },
+  {
+   "id": "00c08e81-cb7d-4148-b272-786f569fab5d",
+   "label": "Academia / Research Institution / Media",
+   "requiresDetail": false
+  },
+  {
+   "id": "21df215e-359f-4548-8ae8-aa7af1df64a1",
+   "label": "Federal Government / Federal Agency",
+   "requiresDetail": false
+  },
+  {
+   "id": "61aededf-7faa-4c2e-b662-99a243520ad3",
+   "label": "Other",
+   "requiresDetail": true
+  }
+ ],
+ "lgas": [
+  {
+   "id": "9b72e16b-fffc-4f7c-a119-a0069185ea07",
+   "label": "Abeokuta North",
+   "requiresDetail": false
+  },
+  {
+   "id": "5f0c5b43-de4b-4bc0-a9ea-157effefab0a",
+   "label": "Abeokuta South",
+   "requiresDetail": false
+  },
+  {
+   "id": "dfb052e6-cbc2-4629-8861-9383346e2362",
+   "label": "Ado-Odo/Ota",
+   "requiresDetail": false
+  },
+  {
+   "id": "8a3c7592-0581-4fc0-b1f0-f8e56e254a19",
+   "label": "Egbado North (Yewa North)",
+   "requiresDetail": false
+  },
+  {
+   "id": "129dfa3a-b126-4ccf-9738-3e0769d30d04",
+   "label": "Egbado South (Yewa South)",
+   "requiresDetail": false
+  },
+  {
+   "id": "967cb907-0f9d-4628-b282-07812ba68687",
+   "label": "Ewekoro",
+   "requiresDetail": false
+  },
+  {
+   "id": "87938ad1-8363-471a-be82-bd8441dfed33",
+   "label": "Ifo",
+   "requiresDetail": false
+  },
+  {
+   "id": "3ac8e0fb-b0f0-435f-9ec5-96708b1b80db",
+   "label": "Ijebu East",
+   "requiresDetail": false
+  },
+  {
+   "id": "05df7613-a470-42ef-9c29-9ef781962eb4",
+   "label": "Ijebu North",
+   "requiresDetail": false
+  },
+  {
+   "id": "047c55bd-0470-4376-a8be-38ca1877638e",
+   "label": "Ijebu North East",
+   "requiresDetail": false
+  },
+  {
+   "id": "40f4a747-5639-4ef1-b9c5-2d98e394aeca",
+   "label": "Ijebu Ode",
+   "requiresDetail": false
+  },
+  {
+   "id": "d5752339-1a31-4e27-be63-7322e4475483",
+   "label": "Ikenne",
+   "requiresDetail": false
+  },
+  {
+   "id": "63b76a5e-fd30-49c4-9656-c68e9d2e5fb3",
+   "label": "Imeko Afon",
+   "requiresDetail": false
+  },
+  {
+   "id": "6742792a-58e2-4f06-8b86-77a15187b95e",
+   "label": "Ipokia",
+   "requiresDetail": false
+  },
+  {
+   "id": "beb10924-fd55-4191-ae5b-4fe577ab75aa",
+   "label": "Obafemi Owode",
+   "requiresDetail": false
+  },
+  {
+   "id": "99f6c9e1-d95f-466d-ac42-b1c7fd9f4103",
+   "label": "Odogbolu",
+   "requiresDetail": false
+  },
+  {
+   "id": "4998f876-04bb-4582-9762-996e4443d9fe",
+   "label": "Odeda",
+   "requiresDetail": false
+  },
+  {
+   "id": "1aab2cfb-dfc4-47db-ae32-a2e22a876a5d",
+   "label": "Ogun Waterside",
+   "requiresDetail": false
+  },
+  {
+   "id": "2e7ab134-c71f-43d3-a7ee-83a2f110af83",
+   "label": "Remo North",
+   "requiresDetail": false
+  },
+  {
+   "id": "63ebec46-76a3-4697-9e4a-3960d28431a9",
+   "label": "Sagamu",
+   "requiresDetail": false
+  },
+  {
+   "id": "dafb728b-6a2a-49e7-8a51-2e0926a87d6f",
+   "label": "Not Applicable",
+   "requiresDetail": false
+  },
+  {
+   "id": "7e4235d0-5451-4c60-8c23-cbb1022189d2",
+   "label": "State-wide",
+   "requiresDetail": false
+  }
+ ],
+ "organisations": [
+  {
+   "id": "62f443b7-d41c-412d-8333-02e94e37bb00",
+   "label": "Ogun State Bureau of Information Technology (BIT)",
+   "requiresDetail": false,
+   "group": "State Ministries, Departments & Agencies"
+  },
+  {
+   "id": "5cc422bd-426f-47b8-acbc-a8a57076c1ae",
+   "label": "Nigerian Communications Commission (NCC)",
+   "requiresDetail": false,
+   "group": "Federal Agencies"
+  },
+  {
+   "id": "4d81300f-799a-4d57-bce9-4f9cbb269ddd",
+   "label": "Nigeria Police Force",
+   "requiresDetail": false,
+   "group": "Security Agencies"
+  },
+  {
+   "id": "7457833b-ef7d-43bd-bc60-ef96aa87c9f1",
+   "label": "Department of State Services (DSS)",
+   "requiresDetail": false,
+   "group": "Security Agencies"
+  },
+  {
+   "id": "ee5c543f-06ec-4b08-803d-24b39c1eab23",
+   "label": "Nigeria Security and Civil Defence Corps (NSCDC)",
+   "requiresDetail": false,
+   "group": "Security Agencies"
+  },
+  {
+   "id": "31cf3b80-1765-4300-976f-266041275b13",
+   "label": "Nigerian Army",
+   "requiresDetail": false,
+   "group": "Security Agencies"
+  },
+  {
+   "id": "dba73af5-a690-4dd7-a1e5-8ffbd58cc3d5",
+   "label": "MTN Nigeria",
+   "requiresDetail": false,
+   "group": "Private-Sector Organisations"
+  },
+  {
+   "id": "ae553618-77af-438e-8034-df6417c02ad4",
+   "label": "Airtel Nigeria",
+   "requiresDetail": false,
+   "group": "Private-Sector Organisations"
+  },
+  {
+   "id": "aa94a0b0-6ab5-431c-8115-35254c6525fe",
+   "label": "Globacom",
+   "requiresDetail": false,
+   "group": "Private-Sector Organisations"
+  },
+  {
+   "id": "8a9e0788-e299-496a-b7b8-eeac44acb154",
+   "label": "9mobile",
+   "requiresDetail": false,
+   "group": "Private-Sector Organisations"
+  },
+  {
+   "id": "daac0238-458f-4ebf-93f7-46d0a0820e45",
+   "label": "Federal University of Agriculture, Abeokuta (FUNAAB)",
+   "requiresDetail": false,
+   "group": "Academic Institutions"
+  },
+  {
+   "id": "8874d83e-322d-4a60-a25d-5fd8bd27159a",
+   "label": "Olabisi Onabanjo University (OOU)",
+   "requiresDetail": false,
+   "group": "Academic Institutions"
+  },
+  {
+   "id": "5af70aff-dc8f-4f53-82e2-1f08e1f9c5c7",
+   "label": "Tai Solarin University of Education (TASUED)",
+   "requiresDetail": false,
+   "group": "Academic Institutions"
+  },
+  {
+   "id": "453a89d6-e187-4939-8e1d-052177fd9523",
+   "label": "Moshood Abiola Polytechnic (MAPOLY)",
+   "requiresDetail": false,
+   "group": "Academic Institutions"
+  }
+ ],
+ "designations": [
+  "Commissioner",
+  "Special Adviser",
+  "Permanent Secretary",
+  "Director",
+  "Deputy Director",
+  "Assistant Director",
+  "Chairman",
+  "Head of ICT",
+  "Network Engineer",
+  "Security Officer",
+  "Researcher",
+  "Journalist"
+ ]
+}

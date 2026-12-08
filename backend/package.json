@@ -20,7 +20,8 @@
     "build:seed": "tsc -p tsconfig.seed.json",
     "db:reset": "prisma migrate reset",
     "test": "jest --runInBand",
-    "test:watch": "jest --watch"
+    "test:watch": "jest --watch",
+    "e2e:server": "ts-node --transpile-only test/e2e-server.ts"
   },
   "prisma": {
     "seed": "ts-node --transpile-only prisma/seed.ts"
