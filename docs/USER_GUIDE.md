@@ -8,6 +8,8 @@
 3. Read the privacy notice, tick the box and submit.
 4. The confirmation page shows your **registration number** and **digital badge**. Save it with **Image** or
    **PDF**, or print it. Bring it (on your phone or printed) to the event.
+   If you gave an email address and the server has email set up, you also get a confirmation email with your
+   registration number and a link back to your badge.
 5. Lost it? Use **Find my registration** with your registration number and phone number.
 
 Registering twice with the same email or phone number is blocked (depending on the settings); the form tells you

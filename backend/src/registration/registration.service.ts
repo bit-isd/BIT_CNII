@@ -1,4 +1,4 @@
-import { BadRequestException, ConflictException, ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, ForbiddenException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { Prisma, RegistrationSettings } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../audit-logs/audit.service';
@@ -7,6 +7,8 @@ import { EventService } from '../event/event.service';
 import type { AuthUser, ClientInfo } from '../common/request-context';
 import { formatRegistrationNumber, fullName, randomToken } from '../common/util';
 import type { ParticipantInput } from './registration.schemas';
+import { env } from '../common/env';
+import { MailService } from '../common/mail.service';
 
 const REPLAY_WINDOW_MS = 15 * 60_000;
 
@@ -22,11 +24,14 @@ export interface ResolvedRefs {
 
 @Injectable()
 export class RegistrationService {
+  private readonly logger = new Logger(RegistrationService.name);
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly events: EventService,
     private readonly categories: CategoriesService,
     private readonly audit: AuditService,
+    private readonly mail: MailService,
   ) {}
 
   /**
@@ -151,6 +156,10 @@ export class RegistrationService {
         );
         return created;
       });
+      // Best effort and in the background: a mail problem must never fail or slow down a registration.
+      if (participant.email && this.mail.enabled) {
+        this.sendConfirmationEmail(participant, event).catch((err: Error) => this.logger.warn(`Confirmation email for ${participant.registrationNumber} failed: ${err.message}`));
+      }
       return { participant, replayed: false };
     } catch (e) {
       if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
@@ -167,6 +176,30 @@ export class RegistrationService {
     if (keys.phoneDedupeKey) or.push({ phoneDedupeKey: keys.phoneDedupeKey });
     if (or.length === 0) return null;
     return this.prisma.participant.findFirst({ where: { eventId, deletedAt: null, OR: or } });
+  }
+
+  private async sendConfirmationEmail(
+    p: { email: string | null; firstName: string; middleName: string | null; lastName: string; registrationNumber: string; verificationToken: string },
+    event: { title: string; startsAt: Date; arrivalAt: Date; venueName: string; venueAddress: string; hostStatement: string },
+  ) {
+    const fmt = (d: Date, o: Intl.DateTimeFormatOptions) => d.toLocaleString('en-GB', { timeZone: 'Africa/Lagos', ...o });
+    const link = `${env().PUBLIC_APP_URL.replace(/\/$/, '')}/registration/confirmation/${p.verificationToken}`;
+    const text = [
+      `Dear ${fullName(p)},`,
+      '',
+      `Your registration for the ${event.title} is confirmed.`,
+      '',
+      `Registration number: ${p.registrationNumber}`,
+      `Date: ${fmt(event.startsAt, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}`,
+      `Time: ${fmt(event.startsAt, { hour: '2-digit', minute: '2-digit' })} WAT (arrival from ${fmt(event.arrivalAt, { hour: '2-digit', minute: '2-digit' })})`,
+      `Venue: ${event.venueName}, ${event.venueAddress}`,
+      '',
+      'Your digital badge (with QR code for check-in) is available here — please bring it on your phone or printed:',
+      link,
+      '',
+      event.hostStatement,
+    ].join('\n');
+    await this.mail.send(p.email!, `Registration confirmed: ${p.registrationNumber}`, text);
   }
 
   private duplicateError(

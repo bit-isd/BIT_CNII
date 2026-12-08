@@ -28,7 +28,7 @@ nano .env                      # replace every CHANGE ME; set FRONTEND_URL to th
 | `TRUST_PROXY`, `COOKIE_SECURE` | Keep `true` behind HTTPS |
 | `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` | First Super Administrator (temporary password) |
 | `UPLOAD_MAX_MB` | Upper limit for material uploads |
-| `SMTP_*`, `MAIL_FROM` | Optional email for reset/setup links |
+| `SMTP_*`, `MAIL_FROM` | Optional email for reset/setup links and registration confirmations (badge link uses `PUBLIC_APP_URL`) |
 | `WEB_BIND`, `WEB_PORT` | Where the web container listens on the host (default `127.0.0.1:8080`) |
 | `ENABLE_SWAGGER` | `false` in production |
 | `EVENT_TIMEZONE` | `Africa/Lagos` |

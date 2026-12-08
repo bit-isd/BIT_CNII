@@ -235,7 +235,52 @@ export function ParticipantsPage() {
       )}
 
       <Card className="overflow-hidden">
-        <div className={cn('overflow-x-auto transition-opacity', isFetching && !isLoading && 'opacity-60')}>
+        {/* Phones: one card per participant, with a sort selector instead of column headers. */}
+        <div className={cn('md:hidden', isFetching && !isLoading && 'opacity-60')}>
+          <div className="flex items-center gap-2 border-b p-3">
+            {(can(P.PARTICIPANTS_BULK) || can(P.EXPORTS_RUN)) && (
+              <Checkbox aria-label="Select all on page" checked={table.getIsAllPageRowsSelected() ? true : table.getIsSomePageRowsSelected() ? 'indeterminate' : false} onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)} />
+            )}
+            <NativeSelect className="h-9 flex-1" value={`${params.sort}:${params.order}`} onChange={(e) => { const [sort, order] = e.target.value.split(':'); update({ sort, order: order as 'asc' | 'desc' }); }} aria-label="Sort participants">
+              <option value="createdAt:desc">Newest first</option>
+              <option value="createdAt:asc">Oldest first</option>
+              <option value="name:asc">Name A–Z</option>
+              <option value="name:desc">Name Z–A</option>
+              <option value="registrationNumber:asc">Registration number</option>
+              <option value="organisationName:asc">Organisation A–Z</option>
+            </NativeSelect>
+          </div>
+          {isLoading ? (
+            <div className="space-y-2 p-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20" />)}</div>
+          ) : rows.length === 0 ? (
+            <div className="p-6">{isError ? <p className="text-center text-destructive">{errorMessage(error)}</p> : <EmptyState title="No participants found" description={params.q || activeFilterCount ? 'Try a different search or clear the filters.' : 'Registrations will appear here as they arrive.'} />}</div>
+          ) : (
+            <ul className="divide-y">
+              {table.getRowModel().rows.map((r) => {
+                const p = r.original;
+                return (
+                  <li key={r.id} className={cn('flex gap-3 p-3', r.getIsSelected() && 'bg-primary/5', p.deletedAt && 'opacity-60')} data-testid="participant-card">
+                    {r.getCanSelect() && <Checkbox className="mt-1" aria-label={`Select ${p.fullName}`} checked={r.getIsSelected()} onCheckedChange={(v) => r.toggleSelected(!!v)} />}
+                    <Link to={`/admin/participants/${p.id}`} className="min-w-0 flex-1">
+                      <span className="flex items-start justify-between gap-2">
+                        <span className="font-medium leading-snug">{[p.title, p.fullName].filter(Boolean).join(' ')}</span>
+                        <StatusBadge p={p} />
+                      </span>
+                      <span className="block font-mono text-xs font-semibold">{p.registrationNumber}</span>
+                      <span className="mt-0.5 block truncate text-sm text-muted-foreground">{p.designation} · {p.organisationName}</span>
+                      <span className="mt-1 flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span className="truncate">{p.lga?.label} · {formatDateTime(p.createdAt)}</span>
+                        {p.checkedIn ? <Badge variant="gold">Checked in</Badge> : <Badge variant="outline">Pending</Badge>}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
+
+        <div className={cn('hidden overflow-x-auto transition-opacity md:block', isFetching && !isLoading && 'opacity-60')}>
           <table className="w-full min-w-[900px] text-sm" data-testid="participants-table">
             <thead className="bg-muted/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
               {table.getHeaderGroups().map((hg) => (

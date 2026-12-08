@@ -1,4 +1,5 @@
 import request from 'supertest';
+import { MailService } from '../src/common/mail.service';
 import { API, createTestApp, formOptions, FormOptions, participantBody, register, resetDatabase, superAdmin, TestContext } from './helpers';
 
 describe('Public registration', () => {
@@ -34,6 +35,33 @@ describe('Public registration', () => {
     expect(row.phone).toMatch(/^\+234/);
     expect(row.source).toBe('PUBLIC');
     expect(row.status).toBe('REGISTERED');
+  });
+
+  it('emails a confirmation with the badge link when an email is given and SMTP is configured', async () => {
+    const mail = ctx.app.get(MailService);
+    const enabled = jest.spyOn(mail, 'enabled', 'get').mockReturnValue(true);
+    const send = jest.spyOn(mail, 'send').mockResolvedValue(true);
+    try {
+      const res = await register(ctx.http, participantBody(opts, { email: 'confirm.me@example.gov.ng' })).expect(201);
+      await new Promise((r) => setImmediate(r));
+      expect(send).toHaveBeenCalledTimes(1);
+      const [to, subject, text] = send.mock.calls[0];
+      expect(to).toBe('confirm.me@example.gov.ng');
+      expect(subject).toContain(res.body.data.registrationNumber);
+      expect(text).toContain(`/registration/confirmation/${res.body.data.token}`);
+      expect(text).toContain('Monday, 21 December 2026');
+
+      // No email address → no email; a failing mail server never fails the registration.
+      send.mockClear();
+      await register(ctx.http, participantBody(opts, { email: undefined })).expect(201);
+      send.mockRejectedValueOnce(new Error('SMTP down'));
+      await register(ctx.http, participantBody(opts)).expect(201);
+      await new Promise((r) => setImmediate(r));
+      expect(send).toHaveBeenCalledTimes(1);
+    } finally {
+      enabled.mockRestore();
+      send.mockRestore();
+    }
   });
 
   it('validates required fields and formats on the server', async () => {

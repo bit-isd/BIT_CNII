@@ -7,7 +7,7 @@ available on this machine (see "Not verified").
 
 | Suite | Tool | Result |
 |---|---|---|
-| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **93 / 93 passed** (5 suites) |
+| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **94 / 94 passed** (5 suites) |
 | Frontend unit / component | Vitest + Testing Library | **26 / 26 passed** |
 | End-to-end workflows 1–5 + mobile | Playwright (Chromium desktop + Pixel 7) against a real API and database | **6 / 6 passed** |
 | Type checks | `tsc` (backend, frontend incl. e2e) | Pass |
@@ -77,6 +77,6 @@ chart/PDF libraries loaded on the public site, required event fields labelled "o
 
 ## Known limitations
 
-* The public JavaScript entry bundle is about 509 kB (159 kB gzipped); admin screens, charts, PDF and QR scanner
-  libraries load on demand.
+* The public JavaScript entry bundle is about 278 kB (87 kB gzipped). Form pages and their validation libraries,
+  admin screens, charts, PDF and QR scanner libraries load on demand.
 * Per-IP rate limits can affect many people registering from one shared network (see SECURITY.md).
