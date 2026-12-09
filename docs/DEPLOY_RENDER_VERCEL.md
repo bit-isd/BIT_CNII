@@ -28,12 +28,17 @@ email address for the first Super Administrator, and a payment card for Render (
 1. Go to <https://neon.com> and sign up (signing in with GitHub is fine).
 2. Create a project:
    * **Name:** `bit-cnii`
-   * **Postgres version:** 16 or newer
+   * **Postgres version:** 16 or newer (tested on 16 and 18)
    * **Region:** *AWS Europe (Frankfurt)*, which is closest to the Render server in step 3
 3. On the project dashboard click **Connect**. In the window that opens:
    * turn **Connection pooling** **off**: the address must *not* contain `-pooler`;
    * copy the connection string. It looks like
      `postgresql://neondb_owner:…@ep-xxxx.eu-central-1.aws.neon.tech/neondb?sslmode=require`
+   * **Using the Neon CLI instead?** `neon init` (run it in a folder *outside* this repository) writes
+     `DATABASE_URL` (pooled) and `DATABASE_URL_UNPOOLED` (direct) to `.env.local`. Use the
+     **`DATABASE_URL_UNPOOLED`** value. Don't run `neon init` inside this repository: it would point the
+     local `.env` at the live database.
+   * The string may end with `channel_binding=require&sslmode=require`. Keep it as it is: it works.
 4. Keep it somewhere private for step 3. It contains the database password: don't email it or put it
    in the repository.
 
@@ -169,7 +174,7 @@ manual database steps.
 | Home page loads but shows an error or no event details | The server isn't reachable. Check the Render service is *Live* and the address in `frontend/vercel.json` matches it. On the free plan, wait a minute and reload: it was asleep. |
 | "Request origin not allowed" when registering or signing in | `FRONTEND_URL` in Render doesn't match the address in the browser exactly (`https`, no trailing `/`). |
 | Render log: `Invalid environment configuration` | The log lists the setting at fault. Fix it under **Environment**. |
-| Render log: can't reach or authenticate to the database | Re-copy the Neon string with pooling **off**. If the error mentions `channel_binding`, delete `&channel_binding=require` from the end of the string. |
+| Render log: can't reach or authenticate to the database | Re-copy the Neon string with pooling **off** (the `DATABASE_URL_UNPOOLED` value). Check nothing was cut off when pasting. |
 | Render log: `ADMIN_INITIAL_PASSWORD is too weak` | Use 12+ characters with upper-case, lower-case, a number and a symbol. |
 | Audit log shows the same unfamiliar IP for everyone | Rate limits would then treat all visitors as one. In Render set `TRUST_PROXY` to `3` (one more proxy than expected) and test again, or ask a developer to check. |
 | Large uploads fail but small ones work | Vercel may limit large requests forwarded to Render. Keep files smaller or lower **Max upload size** in the admin settings. |
