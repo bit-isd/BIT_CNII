@@ -6,6 +6,7 @@ import { isStrongPassword } from '../src/common/password';
 import { lagosToday, lagosWeekStart } from '../src/analytics/analytics.service';
 import { PublicRegistrationSchema } from '../src/registration/registration.schemas';
 import { loadEnv } from '../src/common/env';
+import { clientIpFromHeaders, clientIpMiddleware } from '../src/common/client-ip';
 import { createFileStore, DiskStore } from '../src/event-materials/file-store';
 
 describe('normalisePhone', () => {
@@ -166,5 +167,36 @@ describe('DiskStore', () => {
     const store = new DiskStore('./test-uploads');
     await expect(store.open('../../etc/passwd')).rejects.toThrow(/missing from storage/);
     await expect(store.open('00000000-0000-0000-0000-000000000000.pdf')).rejects.toThrow(/missing from storage/);
+  });
+});
+
+describe('client IP from platform headers', () => {
+  const H = ['x-vercel-forwarded-for', 'cf-connecting-ip'];
+
+  it('takes the first listed header that holds a valid address', () => {
+    expect(clientIpFromHeaders({ headers: { 'x-vercel-forwarded-for': '102.88.114.77', 'cf-connecting-ip': '18.134.248.160' } }, H)).toBe('102.88.114.77');
+    expect(clientIpFromHeaders({ headers: { 'cf-connecting-ip': '102.88.114.77' } }, H)).toBe('102.88.114.77');
+    expect(clientIpFromHeaders({ headers: { 'x-vercel-forwarded-for': '2001:db8::1, 10.0.0.1' } }, H)).toBe('2001:db8::1');
+  });
+
+  it('ignores junk and falls back to the normal address when no header applies', () => {
+    expect(clientIpFromHeaders({ headers: { 'x-vercel-forwarded-for': 'not-an-ip', 'cf-connecting-ip': '' } }, H)).toBeUndefined();
+    const req = { headers: {} } as never as import('express').Request;
+    Object.defineProperty(req, 'ip', { get: () => '127.0.0.1', configurable: true });
+    clientIpMiddleware(H)(req, {} as never, () => undefined);
+    expect(req.ip).toBe('127.0.0.1');
+  });
+
+  it('overrides req.ip when a header applies', () => {
+    const req = { headers: { 'x-vercel-forwarded-for': '102.88.114.77' } } as never as import('express').Request;
+    clientIpMiddleware(H)(req, {} as never, () => undefined);
+    expect(req.ip).toBe('102.88.114.77');
+  });
+
+  it('parses CLIENT_IP_HEADERS from the environment', () => {
+    const base = { NODE_ENV: 'test' as const, DATABASE_URL: 'postgresql://u:p@h/test', SESSION_SECRET: 'Zq8vN3kLw7Rt2Yb6Hm1Pc5Xf9Gj4Ds0Ua8Ke3Wn7Qo2' };
+    expect(loadEnv(base).CLIENT_IP_HEADERS).toEqual([]);
+    expect(loadEnv({ ...base, CLIENT_IP_HEADERS: 'X-Vercel-Forwarded-For, cf-connecting-ip' }).CLIENT_IP_HEADERS).toEqual(H);
+    expect(() => loadEnv({ ...base, CLIENT_IP_HEADERS: 'bad header!' })).toThrow(/CLIENT_IP_HEADERS/);
   });
 });

@@ -5,6 +5,7 @@ import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import { json, urlencoded } from 'express';
 import { env } from './common/env';
+import { clientIpMiddleware } from './common/client-ip';
 
 /** Shared HTTP configuration for the server and the e2e tests. */
 export function configureApp(app: NestExpressApplication): INestApplication {
@@ -13,6 +14,8 @@ export function configureApp(app: NestExpressApplication): INestApplication {
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
   // Behind reverse proxies: read the client IP from X-Forwarded-For, trusting exactly TRUST_PROXY hops.
   if (e.TRUST_PROXY > 0) app.set('trust proxy', e.TRUST_PROXY);
+  // Or take it from a header the hosting platform sets (see CLIENT_IP_HEADERS).
+  if (e.CLIENT_IP_HEADERS.length) app.use(clientIpMiddleware(e.CLIENT_IP_HEADERS));
   app.disable('x-powered-by');
 
   app.use(

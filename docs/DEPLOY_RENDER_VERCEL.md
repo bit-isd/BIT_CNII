@@ -198,7 +198,7 @@ manual database steps.
 | Render log: `Invalid environment configuration` | The log lists the setting at fault. Fix it under **Environment**. |
 | Render log: can't reach or authenticate to the database | Re-copy the Neon string with pooling **off** (the `DATABASE_URL_UNPOOLED` value). Check nothing was cut off when pasting. |
 | Render log: `ADMIN_INITIAL_PASSWORD is too weak` | Use 12+ characters with upper-case, lower-case, a number and a symbol. |
-| Audit log shows the same unfamiliar IP for everyone | Rate limits would then treat all visitors as one. In Render set `TRUST_PROXY` to `3` (one more proxy than expected) and test again, or ask a developer to check. |
+| Audit log shows the same unfamiliar IP for everyone | Rate limits would then treat all visitors as one. Check `CLIENT_IP_HEADERS` is set to `x-vercel-forwarded-for,cf-connecting-ip` on the Render service. |
 | Large uploads fail but small ones work | Vercel may limit large requests forwarded to Render. Keep files smaller or lower **Max upload size** in the admin settings. |
 | Uploaded materials disappear after a restart | Object storage isn't in use: the log says `stored in the upload directory`. Set `MATERIALS_BUCKET` and the four `AWS_*` values (step 3). |
 | Health check shows `"storage":"fail"` | The bucket can't be reached. Check the `AWS_*` values were pasted completely and the bucket name matches. The log line `Storage check failed` names the error. |

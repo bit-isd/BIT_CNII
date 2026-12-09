@@ -26,7 +26,11 @@ services:
         generateValue: true
       - key: NODE_ENV
         value: production
-      # Two proxies in front of the API: Vercel's rewrite, then Render's load balancer.
+      # Visitor IP for rate limits and the audit log. Requests pass Vercel -> Cloudflare -> Render's load
+      # balancer -> a local relay, so take the address from the headers Vercel and Cloudflare set
+      # (measured on the live service, 2026-12-09). TRUST_PROXY remains the fallback.
+      - key: CLIENT_IP_HEADERS
+        value: x-vercel-forwarded-for,cf-connecting-ip
       - key: TRUST_PROXY
         value: "2"
       - key: COOKIE_SECURE

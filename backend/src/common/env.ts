@@ -55,6 +55,15 @@ const schema = z.object({
     .regex(/^(true|false|yes|no|\d)$/, 'TRUST_PROXY must be true, false or a number of proxy hops (0-9)')
     .optional()
     .transform((v) => (v === undefined || v === 'false' || v === 'no' ? 0 : v === 'true' || v === 'yes' ? 1 : Number(v))),
+  /**
+   * Comma-separated request headers that carry the visitor's IP address, tried in order, e.g.
+   * "x-vercel-forwarded-for,cf-connecting-ip" behind Vercel -> Render (Cloudflare). Leave empty elsewhere.
+   */
+  CLIENT_IP_HEADERS: z
+    .string()
+    .regex(/^[a-z0-9-]+(\s*,\s*[a-z0-9-]+)*$/i, 'CLIENT_IP_HEADERS must be a comma-separated list of header names')
+    .optional()
+    .transform((v) => (v ? v.split(',').map((h) => h.trim().toLowerCase()) : [])),
   ENABLE_SWAGGER: bool(false),
   COOKIE_SECURE: bool(false),
   EVENT_TIMEZONE: z.string().default('Africa/Lagos'),

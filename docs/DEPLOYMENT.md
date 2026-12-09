@@ -27,6 +27,7 @@ nano .env                      # replace every CHANGE ME; set FRONTEND_URL to th
 | `FRONTEND_URL` | Public HTTPS URL, e.g. `https://cnii.ogunstate.gov.ng` — used for origin checks, QR codes, links |
 | `PUBLIC_APP_URL` | Only if QR/badge links must use a different public URL |
 | `TRUST_PROXY` | Number of reverse proxies in front of the API: `true`/`1` behind one (Nginx, Traefik), `2` behind two (Vercel → Render). Used to read visitors' IP addresses for rate limits and the audit log |
+| `CLIENT_IP_HEADERS` | Optional, comma-separated headers that carry the visitor's address, tried first, e.g. `x-vercel-forwarded-for,cf-connecting-ip` on Vercel + Render. Only list headers your hosting overwrites on every request. Leave empty behind your own Nginx |
 | `COOKIE_SECURE` | Keep `true` behind HTTPS |
 | `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` | First Super Administrator (temporary password) |
 | `UPLOAD_MAX_MB` | Upper limit for material uploads |
