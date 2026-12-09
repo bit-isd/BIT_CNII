@@ -159,7 +159,12 @@ describe('RBAC, user/role administration and event materials', () => {
       const list = await request(ctx.http).get(`${API}/public/materials`).expect(200);
       expect(list.body.data).toHaveLength(1);
       expect(JSON.stringify(list.body.data)).not.toMatch(/storedFilename|uploads|\.\//);
-      const dl = await request(ctx.http).get(`${API}/public/materials/${id}/download`).expect(200);
+      const dl = await request(ctx.http).get(`${API}/public/materials/${id}/download`).buffer(true).parse((res, cb) => {
+        const parts: Buffer[] = [];
+        res.on('data', (c: Buffer) => parts.push(c));
+        res.on('end', () => cb(null, Buffer.concat(parts)));
+      }).expect(200);
+      expect(Buffer.compare(dl.body as Buffer, PDF)).toBe(0);
       expect(dl.headers['content-type']).toBe('application/pdf');
       expect(dl.headers['content-disposition']).toContain('brochure.pdf');
       expect(dl.headers['x-content-type-options']).toBe('nosniff');

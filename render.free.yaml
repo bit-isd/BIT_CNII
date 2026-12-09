@@ -4,8 +4,10 @@
 # The database is Neon (or any PostgreSQL), given in DATABASE_URL.
 # Plan: FREE, for trying the site out only:
 #   * the service sleeps after 15 minutes without visitors; the next visit waits about a minute;
-#   * there is no persistent disk, so uploaded event materials are lost on every restart or deploy.
-# Switch to render.yaml (Starter + disk) before announcing registration.
+#   * set MATERIALS_BUCKET and the AWS_* values (Neon Object Storage): without them, uploaded event
+#     materials are kept on the server's own disk and lost on every restart or deploy.
+# Switch to render.yaml (Starter) before announcing registration, or keep the free service awake with an
+# uptime monitor that opens /api/v1/health every 10 minutes.
 
 services:
   - type: web
@@ -37,6 +39,18 @@ services:
         value: "false"
       - key: EVENT_TIMEZONE
         value: Africa/Lagos
+      # Event materials in Neon Object Storage (private bucket). The four AWS_* values come from Neon
+      # (`neon init` / `neon env pull` writes them to .env.local). Leave MATERIALS_BUCKET blank to use UPLOAD_DIR.
+      - key: MATERIALS_BUCKET
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
       - key: UPLOAD_DIR
         value: /app/uploads
       - key: UPLOAD_MAX_MB

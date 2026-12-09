@@ -61,7 +61,9 @@ permissions they do not hold; the last active Super Administrator cannot be remo
   React escapes all output; no HTML from users is rendered.
 * Exports neutralise spreadsheet formula injection (`=`, `+`, `-`, `@`, tab, CR prefixes).
 * Uploads: extension allow-list (PDF, Word, PowerPoint, Excel), size limit, **magic-byte content check**,
-  macro-enabled Office files rejected (`vbaProject.bin`), random server-side file names outside the web root,
+  macro-enabled Office files rejected (`vbaProject.bin`), random server-side file names outside the web root
+  (or in a **private** object-storage bucket when `MATERIALS_BUCKET` is set; files are never served from the
+  bucket directly, only streamed through the API after its publish and permission checks),
   downloads with `Content-Disposition: attachment`, `nosniff` and a sandboxing CSP. Unpublished documents return
   404 publicly.
 * Public registration includes a honeypot field and rate limits (10/min per IP; lookups 5 per 15 min).

@@ -25,6 +25,7 @@ import { CheckInsController } from './check-ins/check-ins.controller';
 import { AnalyticsService } from './analytics/analytics.service';
 import { AnalyticsController } from './analytics/analytics.controller';
 import { MaterialsService } from './event-materials/materials.service';
+import { createFileStore, FILE_STORE } from './event-materials/file-store';
 import { AdminMaterialsController, PublicMaterialsController } from './event-materials/materials.controller';
 import { ExportsService } from './exports/exports.service';
 import { ExportsController } from './exports/exports.controller';
@@ -75,6 +76,7 @@ import { MaintenanceService } from './common/maintenance.service';
     CheckInsService,
     AnalyticsService,
     MaterialsService,
+    { provide: FILE_STORE, useFactory: () => createFileStore() },
     ExportsService,
     UsersService,
     MaintenanceService,

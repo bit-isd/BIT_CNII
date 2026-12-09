@@ -11,7 +11,8 @@ Browser ──HTTPS──► TLS proxy (host Nginx / Traefik / load balancer)
                      ▼
                  api (NestJS, :3000) ──► PostgreSQL 16
                      │
-                     └─► uploads volume (event materials)
+                     └─► uploads volume, or a private S3-compatible bucket such as
+                         Neon Object Storage when MATERIALS_BUCKET is set (event materials)
 ```
 
 * **One origin.** The SPA and the API are served from the same host name; Nginx forwards `/api/*` to the API.

@@ -7,11 +7,12 @@ available on this machine (see "Not verified").
 
 | Suite | Tool | Result |
 |---|---|---|
-| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **103 / 103 passed** (5 suites, `npm test` runs them serially) |
+| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **106 / 106 passed** (5 suites, `npm test` runs them serially) |
 | Frontend unit / component | Vitest + Testing Library | **27 / 27 passed** |
 | End-to-end workflows 1–5 + mobile | Playwright (Chromium desktop + Pixel 7) against a real API and database | **6 / 6 passed** |
 | Type checks | `tsc` (backend, frontend incl. e2e) | Pass |
 | Production builds | `nest build`, `vite build`, seed build | Pass |
+| Event materials in object storage | Material workflow tests (upload, publish, public download with byte-for-byte comparison, unpublish, delete) run against a private Neon Object Storage bucket; direct 3 MB round trip, missing-file handling and clean-up | 16 / 16 passed; bucket left empty |
 | PostgreSQL 18 compatibility (Neon's current version) | Migrations, seed and the full backend suite against `postgres:18-alpine`; a read-only connection to the Neon project with `channel_binding=require` | 103 / 103 passed; Neon connection OK, `pg_trgm` available |
 | Docker Compose stack | `docker compose up --build` (db, migrate, api, web) on Docker 29 / Compose v5; browser run through Nginx on :8080 | All services healthy; migrate + seed idempotent on re-run; registration, badge PNG/PDF download, first-admin forced password change, dashboard, participant search, CSV/XLSX/PDF exports, session after reload; security headers (CSP, X-Frame-Options, nosniff) present |
 | Production image simulation | Clean install with scripts disabled → generate → build → prune dev deps → start with `NODE_ENV=production` | Health OK, public API OK, Swagger hidden, PDF export OK |

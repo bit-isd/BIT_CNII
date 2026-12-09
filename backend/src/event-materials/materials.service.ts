@@ -1,6 +1,5 @@
-import { BadRequestException, Injectable, Logger, NotFoundException, OnModuleInit, PayloadTooLargeException } from '@nestjs/common';
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException, OnModuleInit, PayloadTooLargeException } from '@nestjs/common';
 import { MaterialCategory, Prisma } from '@prisma/client';
-import { createReadStream, promises as fs } from 'node:fs';
 import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../prisma/prisma.service';
@@ -10,6 +9,7 @@ import { env } from '../common/env';
 import type { AuthUser, ClientInfo } from '../common/request-context';
 import { cleanText, sha256 } from '../common/util';
 import { ALLOWED_TYPES, validateUpload } from './file-validation';
+import { FILE_STORE, type FileStore } from './file-store';
 
 export interface MaterialMeta {
   title: string;
@@ -26,12 +26,16 @@ const publicSelect = {
 @Injectable()
 export class MaterialsService implements OnModuleInit {
   private readonly logger = new Logger(MaterialsService.name);
-  readonly dir = path.resolve(env().UPLOAD_DIR);
-
-  constructor(private readonly prisma: PrismaService, private readonly events: EventService, private readonly audit: AuditService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly events: EventService,
+    private readonly audit: AuditService,
+    @Inject(FILE_STORE) private readonly store: FileStore,
+  ) {}
 
   async onModuleInit() {
-    await fs.mkdir(this.dir, { recursive: true });
+    await this.store.init();
+    this.logger.log(`Event materials are stored in ${this.store.kind === 's3' ? 'object storage' : 'the upload directory'}.`);
   }
 
   /** Effective limits: the environment cap is the hard ceiling; the system setting may lower it. */
@@ -81,8 +85,7 @@ export class MaterialsService implements OnModuleInit {
 
     const event = await this.events.current();
     const storedFilename = `${randomUUID()}.${check.extension}`;
-    const target = path.join(this.dir, storedFilename);
-    await fs.writeFile(target, file.buffer, { flag: 'wx', mode: 0o640 });
+    await this.store.put(storedFilename, file.buffer, check.mime);
     try {
       const max = await this.prisma.eventMaterial.aggregate({ where: { eventId: event.id }, _max: { sortOrder: true } });
       const material = await this.prisma.eventMaterial.create({
@@ -110,7 +113,7 @@ export class MaterialsService implements OnModuleInit {
       });
       return material;
     } catch (e) {
-      await fs.unlink(target).catch(() => undefined);
+      await this.store.remove(storedFilename).catch(() => undefined);
       throw e;
     }
   }
@@ -132,7 +135,7 @@ export class MaterialsService implements OnModuleInit {
   async remove(id: string, user: AuthUser, client: ClientInfo) {
     const existing = await this.getAdmin(id);
     await this.prisma.eventMaterial.update({ where: { id }, data: { deletedAt: new Date(), isPublished: false, publishedAt: null } });
-    await fs.unlink(path.join(this.dir, existing.storedFilename)).catch((e) => this.logger.warn(`Could not remove file for material ${id}: ${(e as Error).message}`));
+    await this.store.remove(existing.storedFilename).catch((e) => this.logger.warn(`Could not remove file for material ${id}: ${(e as Error).message}`));
     await this.audit.log({ action: 'material.deleted', actor: user, client, resourceType: 'event_material', resourceId: id, metadata: { title: existing.title, filename: existing.originalFilename } });
   }
 
@@ -157,13 +160,11 @@ export class MaterialsService implements OnModuleInit {
     return m;
   }
 
-  async openStream(storedFilename: string) {
-    // storedFilename is server-generated (uuid.ext); resolve defensively anyway.
-    const full = path.resolve(this.dir, storedFilename);
-    if (!full.startsWith(this.dir + path.sep)) throw new NotFoundException();
-    await fs.access(full).catch(() => {
-      throw new NotFoundException({ code: 'FILE_MISSING', message: 'The file is missing from storage.' });
-    });
-    return createReadStream(full);
+  openStream(storedFilename: string) {
+    return this.store.open(storedFilename);
+  }
+
+  storageHealthy() {
+    return this.store.healthy();
   }
 }

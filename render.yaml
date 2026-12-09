@@ -2,7 +2,8 @@
 #
 # The website itself is hosted on Vercel (frontend/vercel.json), which forwards /api to this service.
 # The database is Neon (or any PostgreSQL), given in DATABASE_URL.
-# Plan: Starter (always on) with a 1 GB disk for event materials. Use this for the live event.
+# Plan: Starter (always on). Use this for the live event. Event materials are kept in Neon Object
+# Storage (MATERIALS_BUCKET), so no Render disk is needed.
 
 services:
   - type: web
@@ -14,11 +15,6 @@ services:
     dockerfilePath: ./Dockerfile
     dockerContext: .
     healthCheckPath: /api/v1/health
-    # Event materials (uploaded PDFs, slides). Persistent disks need a paid plan.
-    disk:
-      name: uploads
-      mountPath: /app/uploads
-      sizeGB: 1
     envVars:
       # PostgreSQL: Neon's DIRECT connection string (host without "-pooler"), ending in ?sslmode=require
       - key: DATABASE_URL
@@ -39,6 +35,18 @@ services:
         value: "false"
       - key: EVENT_TIMEZONE
         value: Africa/Lagos
+      # Event materials in Neon Object Storage (private bucket). The four AWS_* values come from Neon
+      # (`neon init` / `neon env pull` writes them to .env.local). Leave MATERIALS_BUCKET blank to use UPLOAD_DIR.
+      - key: MATERIALS_BUCKET
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_REGION
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
       - key: UPLOAD_DIR
         value: /app/uploads
       - key: UPLOAD_MAX_MB

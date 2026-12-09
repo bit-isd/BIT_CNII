@@ -32,6 +32,15 @@ const schema = z.object({
   PUBLIC_APP_URL: z.string().url().optional(),
   CORS_ORIGINS: z.string().optional(),
   UPLOAD_DIR: z.string().default('./uploads'),
+  /**
+   * Store event materials in this S3-compatible bucket (e.g. Neon Object Storage) instead of UPLOAD_DIR.
+   * Uses the standard AWS_* variables below, which Neon provides.
+   */
+  MATERIALS_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$/, 'MATERIALS_BUCKET must be a valid bucket name').optional(),
+  AWS_ENDPOINT_URL_S3: z.string().url().optional(),
+  AWS_REGION: z.string().optional(),
+  AWS_ACCESS_KEY_ID: z.string().optional(),
+  AWS_SECRET_ACCESS_KEY: z.string().optional(),
   UPLOAD_MAX_MB: z.coerce.number().positive().max(200).default(20),
   SESSION_IDLE_MINUTES: z.coerce.number().int().positive().default(60),
   SESSION_ABSOLUTE_HOURS: z.coerce.number().int().positive().default(12),
@@ -74,6 +83,10 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
     throw new Error(`Invalid environment configuration:\n${issues}`);
   }
   const env = parsed.data;
+  if (env.MATERIALS_BUCKET) {
+    const need = (['AWS_ENDPOINT_URL_S3', 'AWS_ACCESS_KEY_ID', 'AWS_SECRET_ACCESS_KEY'] as const).filter((k) => !env[k]);
+    if (need.length) throw new Error(`Invalid environment configuration:\n  - MATERIALS_BUCKET is set, so ${need.join(', ')} must be set too`);
+  }
   if (env.NODE_ENV === 'production') {
     if (/change.?me|example|secret|^dev/i.test(env.SESSION_SECRET)) {
       throw new Error('SESSION_SECRET looks like an example value. Generate a random secret for production.');

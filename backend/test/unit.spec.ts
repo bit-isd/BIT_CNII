@@ -6,6 +6,7 @@ import { isStrongPassword } from '../src/common/password';
 import { lagosToday, lagosWeekStart } from '../src/analytics/analytics.service';
 import { PublicRegistrationSchema } from '../src/registration/registration.schemas';
 import { loadEnv } from '../src/common/env';
+import { createFileStore, DiskStore } from '../src/event-materials/file-store';
 
 describe('normalisePhone', () => {
   it.each([
@@ -145,7 +146,25 @@ describe('environment configuration', () => {
     expect(() => loadEnv({ ...base, SESSION_SECRET: 'CHANGE ME to a long random value please....' })).toThrow(/example value/);
   });
 
+  it('stores materials on disk unless MATERIALS_BUCKET is set', () => {
+    expect(createFileStore(loadEnv(base)).kind).toBe('disk');
+    const s3 = { ...base, MATERIALS_BUCKET: 'event-materials', AWS_ENDPOINT_URL_S3: 'https://s3.example.org', AWS_ACCESS_KEY_ID: 'id', AWS_SECRET_ACCESS_KEY: 'secret' };
+    expect(createFileStore(loadEnv(s3)).kind).toBe('s3');
+  });
+
+  it('refuses a bucket without its credentials', () => {
+    expect(() => loadEnv({ ...base, MATERIALS_BUCKET: 'event-materials' })).toThrow(/AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY/);
+  });
+
   it('still rejects values that are set but invalid', () => {
     expect(() => loadEnv({ ...base, PUBLIC_APP_URL: 'not a url' })).toThrow(/PUBLIC_APP_URL/);
+  });
+});
+
+describe('DiskStore', () => {
+  it('only accepts server-generated file names', async () => {
+    const store = new DiskStore('./test-uploads');
+    await expect(store.open('../../etc/passwd')).rejects.toThrow(/missing from storage/);
+    await expect(store.open('00000000-0000-0000-0000-000000000000.pdf')).rejects.toThrow(/missing from storage/);
   });
 });
