@@ -12,6 +12,7 @@ available on this machine (see "Not verified").
 | End-to-end workflows 1–5 + mobile | Playwright (Chromium desktop + Pixel 7) against a real API and database | **6 / 6 passed** |
 | Type checks | `tsc` (backend, frontend incl. e2e) | Pass |
 | Production builds | `nest build`, `vite build`, seed build | Pass |
+| Live deployment (Vercel + Render + Neon), 2026-12-09 | Health through Vercel and direct; event details and form options; 8 MB material uploaded via the site landed in the Neon bucket and downloaded intact; visitor IP in the audit log for sign-ins through Vercel and direct, each with a forged `X-Forwarded-For` | All OK; the real IP is recorded on both paths, forged headers ignored |
 | Event materials in object storage | Material workflow tests (upload, publish, public download with byte-for-byte comparison, unpublish, delete) run against a private Neon Object Storage bucket; direct 3 MB round trip, missing-file handling and clean-up | 16 / 16 passed; bucket left empty |
 | PostgreSQL 18 compatibility (Neon's current version) | Migrations, seed and the full backend suite against `postgres:18-alpine`; a read-only connection to the Neon project with `channel_binding=require` | 103 / 103 passed; Neon connection OK, `pg_trgm` available |
 | Docker Compose stack | `docker compose up --build` (db, migrate, api, web) on Docker 29 / Compose v5; browser run through Nginx on :8080 | All services healthy; migrate + seed idempotent on re-run; registration, badge PNG/PDF download, first-admin forced password change, dashboard, participant search, CSV/XLSX/PDF exports, session after reload; security headers (CSP, X-Frame-Options, nosniff) present |
@@ -84,6 +85,10 @@ chart/PDF libraries loaded on the public site, required event fields labelled "o
   strings. Blank values are now treated as unset (unit tests added).
 * The badge **Image** download was blocked by the production Content Security Policy (`connect-src 'self'`),
   which the development server does not send. The image is now decoded without `fetch()` (unit test added).
+
+* On the live service the visitor's address resolved to a Cloudflare address: the path is Vercel →
+  Cloudflare → Render load balancer → local relay, not two proxies as assumed. The address is now taken from
+  the headers Vercel and Cloudflare set (`CLIENT_IP_HEADERS`), verified live.
 
 ## Known limitations
 
