@@ -1,4 +1,5 @@
-import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
+import { Controller, Get, Req, ServiceUnavailableException } from '@nestjs/common';
+import type { Request } from 'express';
 import { ApiTags } from '@nestjs/swagger';
 import { SkipThrottle } from '@nestjs/throttler';
 import { PrismaService } from '../prisma/prisma.service';
@@ -10,6 +11,21 @@ import { MaterialsService } from '../event-materials/materials.service';
 @SkipThrottle()
 export class HealthController {
   constructor(private readonly prisma: PrismaService, private readonly materials: MaterialsService) {}
+
+  /** TEMPORARY (2026-12-09): shows the caller's own forwarding headers to calibrate TRUST_PROXY. Remove after use. */
+  @Get('proxy-chain')
+  proxyChain(@Req() req: Request) {
+    const h = req.headers;
+    return {
+      xForwardedFor: h['x-forwarded-for'] ?? null,
+      xRealIp: h['x-real-ip'] ?? null,
+      xVercelForwardedFor: h['x-vercel-forwarded-for'] ?? null,
+      cfConnectingIp: h['cf-connecting-ip'] ?? null,
+      trueClientIp: h['true-client-ip'] ?? null,
+      socket: req.socket.remoteAddress ?? null,
+      resolvedIp: req.ip,
+    };
+  }
 
   @Get()
   async check() {
