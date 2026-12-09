@@ -7,11 +7,12 @@ available on this machine (see "Not verified").
 
 | Suite | Tool | Result |
 |---|---|---|
-| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **94 / 94 passed** (5 suites) |
-| Frontend unit / component | Vitest + Testing Library | **26 / 26 passed** |
+| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **96 / 96 passed** (5 suites, `npm test` runs them serially) |
+| Frontend unit / component | Vitest + Testing Library | **27 / 27 passed** |
 | End-to-end workflows 1–5 + mobile | Playwright (Chromium desktop + Pixel 7) against a real API and database | **6 / 6 passed** |
 | Type checks | `tsc` (backend, frontend incl. e2e) | Pass |
 | Production builds | `nest build`, `vite build`, seed build | Pass |
+| Docker Compose stack | `docker compose up --build` (db, migrate, api, web) on Docker 29 / Compose v5; browser run through Nginx on :8080 | All services healthy; migrate + seed idempotent on re-run; registration, badge PNG/PDF download, first-admin forced password change, dashboard, participant search, CSV/XLSX/PDF exports, session after reload; security headers (CSP, X-Frame-Options, nosniff) present |
 | Production image simulation | Clean install with scripts disabled → generate → build → prune dev deps → start with `NODE_ENV=production` | Health OK, public API OK, Swagger hidden, PDF export OK |
 | Dependency audit | `npm audit` | Frontend 0; backend: accepted advisories in build-time/unused code paths (SECURITY.md) |
 | Secret scan | Tracked files checked for real passwords/secrets | None found (`.env` files not tracked) |
@@ -74,6 +75,13 @@ chart/PDF libraries loaded on the public site, required event fields labelled "o
   and e2e tests with manual codes.
 * Email delivery (no SMTP configured); the no-SMTP fallback (one-time links shown to administrators) is tested.
 * Load beyond the concurrency tests (30 parallel registrations, simultaneous scans).
+
+## Defects found by the Docker run (fixed)
+
+* The API refused to start when optional settings were left blank in `.env`, because Compose passes them as empty
+  strings. Blank values are now treated as unset (unit tests added).
+* The badge **Image** download was blocked by the production Content Security Policy (`connect-src 'self'`),
+  which the development server does not send. The image is now decoded without `fetch()` (unit test added).
 
 ## Known limitations
 
