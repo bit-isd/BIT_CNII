@@ -11,7 +11,8 @@ export function configureApp(app: NestExpressApplication): INestApplication {
   const e = env();
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
-  if (e.TRUST_PROXY) app.set('trust proxy', 1); // behind Nginx/Traefik: use X-Forwarded-For for client IPs
+  // Behind reverse proxies: read the client IP from X-Forwarded-For, trusting exactly TRUST_PROXY hops.
+  if (e.TRUST_PROXY > 0) app.set('trust proxy', e.TRUST_PROXY);
   app.disable('x-powered-by');
 
   app.use(

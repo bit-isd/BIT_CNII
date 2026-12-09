@@ -1,0 +1,64 @@
+# Render Blueprint for the BIT–CNII 2026 API. Step-by-step guide: docs/DEPLOY_RENDER_VERCEL.md
+#
+# The website itself is hosted on Vercel (frontend/vercel.json), which forwards /api to this service.
+# The database is Neon (or any PostgreSQL), given in DATABASE_URL.
+# Plan: FREE, for trying the site out only:
+#   * the service sleeps after 15 minutes without visitors; the next visit waits about a minute;
+#   * there is no persistent disk, so uploaded event materials are lost on every restart or deploy.
+# Switch to render.yaml (Starter + disk) before announcing registration.
+
+services:
+  - type: web
+    name: bit-cnii-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      # PostgreSQL: Neon's DIRECT connection string (host without "-pooler"), ending in ?sslmode=require
+      - key: DATABASE_URL
+        sync: false
+      # Public address of the website on Vercel, e.g. https://bit-cnii.vercel.app (no trailing slash)
+      - key: FRONTEND_URL
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: NODE_ENV
+        value: production
+      # Two proxies in front of the API: Vercel's rewrite, then Render's load balancer.
+      - key: TRUST_PROXY
+        value: "2"
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: ENABLE_SWAGGER
+        value: "false"
+      - key: EVENT_TIMEZONE
+        value: Africa/Lagos
+      - key: UPLOAD_DIR
+        value: /app/uploads
+      - key: UPLOAD_MAX_MB
+        value: "20"
+      # First Super Administrator, created once on the first start (password must be changed at first sign-in)
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_INITIAL_PASSWORD
+        sync: false
+      - key: ADMIN_FULL_NAME
+        value: System Administrator
+      # Optional email (confirmations, password resets). Leave blank to run without email.
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      # "true" for port 465; "false" for 587 (STARTTLS)
+      - key: SMTP_SECURE
+        value: "false"

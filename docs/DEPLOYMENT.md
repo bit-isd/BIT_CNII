@@ -3,9 +3,10 @@
 Target: a Linux server (Ubuntu 22.04/24.04 or similar) with Docker Engine 24+ and the Compose plugin
 (2.20+, needed for optional `depends_on`). Minimum 2 vCPU, 2 GB RAM, 20 GB disk.
 
-> The Docker files were written and their build/run steps simulated on the development machine (production
-> build, dependency pruning, production start, health check, PDF export), but Docker itself was not available
-> there. Run the checklist at the end of this document on the server before the event.
+> **Hosting on Vercel + Render + Neon instead?** Follow [DEPLOY_RENDER_VERCEL.md](DEPLOY_RENDER_VERCEL.md).
+>
+> The Docker Compose stack was built and tested end to end with Docker 29 / Compose v5 (see TEST_REPORT.md).
+> Still run the checklist at the end of this document on the server before the event.
 
 ## 1. Configure
 
@@ -25,7 +26,8 @@ nano .env                      # replace every CHANGE ME; set FRONTEND_URL to th
 | `SESSION_SECRET` | 32+ random characters |
 | `FRONTEND_URL` | Public HTTPS URL, e.g. `https://cnii.ogunstate.gov.ng` — used for origin checks, QR codes, links |
 | `PUBLIC_APP_URL` | Only if QR/badge links must use a different public URL |
-| `TRUST_PROXY`, `COOKIE_SECURE` | Keep `true` behind HTTPS |
+| `TRUST_PROXY` | Number of reverse proxies in front of the API: `true`/`1` behind one (Nginx, Traefik), `2` behind two (Vercel → Render). Used to read visitors' IP addresses for rate limits and the audit log |
+| `COOKIE_SECURE` | Keep `true` behind HTTPS |
 | `ADMIN_EMAIL`, `ADMIN_INITIAL_PASSWORD` | First Super Administrator (temporary password) |
 | `UPLOAD_MAX_MB` | Upper limit for material uploads |
 | `SMTP_*`, `MAIL_FROM` | Optional email for reset/setup links and registration confirmations (badge link uses `PUBLIC_APP_URL`) |

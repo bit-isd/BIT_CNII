@@ -130,6 +130,21 @@ describe('environment configuration', () => {
     expect(e.DATABASE_URL).toBe('postgresql://bit_cnii:p%40ss%20word@db:5432/bit_cnii?schema=public');
   });
 
+  it.each([
+    [undefined, 0], ['false', 0], ['true', 1], ['1', 1], ['2', 2],
+  ])('reads TRUST_PROXY=%p as %p proxy hops', (v, hops) => {
+    expect(loadEnv({ ...base, TRUST_PROXY: v }).TRUST_PROXY).toBe(hops);
+  });
+
+  it('rejects an unreadable TRUST_PROXY', () => {
+    expect(() => loadEnv({ ...base, TRUST_PROXY: 'vercel' })).toThrow(/TRUST_PROXY/);
+  });
+
+  it('accepts a random production session secret but rejects placeholders', () => {
+    expect(() => loadEnv({ ...base, SESSION_SECRET: 'xDEVq8vN3kLw7Rt2Yb6Hm1Pc5Xf9Gj4Ds0Ua8Ke3Wn' })).not.toThrow();
+    expect(() => loadEnv({ ...base, SESSION_SECRET: 'CHANGE ME to a long random value please....' })).toThrow(/example value/);
+  });
+
   it('still rejects values that are set but invalid', () => {
     expect(() => loadEnv({ ...base, PUBLIC_APP_URL: 'not a url' })).toThrow(/PUBLIC_APP_URL/);
   });

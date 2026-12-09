@@ -23,6 +23,7 @@ Nginx · Docker Compose.
 | [docs/API.md](docs/API.md) | REST endpoints and conventions (interactive docs at `/api/docs` when enabled) |
 | [docs/SECURITY.md](docs/SECURITY.md) | Authentication, RBAC matrix, protections, dependency advisories |
 | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | Production deployment, first administrator, TLS, backup and recovery |
+| [docs/DEPLOY_RENDER_VERCEL.md](docs/DEPLOY_RENDER_VERCEL.md) | Step-by-step hosting on Vercel (website) + Render (server) + Neon (database) |
 | [docs/USER_GUIDE.md](docs/USER_GUIDE.md) | Guide for administrators, registration officers and content managers |
 | [docs/TEST_REPORT.md](docs/TEST_REPORT.md) | Test results and verification |
 

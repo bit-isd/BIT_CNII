@@ -7,7 +7,7 @@ available on this machine (see "Not verified").
 
 | Suite | Tool | Result |
 |---|---|---|
-| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **96 / 96 passed** (5 suites, `npm test` runs them serially) |
+| Backend unit + API integration | Jest + Supertest against PostgreSQL (`bit_cnii_test`) | **103 / 103 passed** (5 suites, `npm test` runs them serially) |
 | Frontend unit / component | Vitest + Testing Library | **27 / 27 passed** |
 | End-to-end workflows 1–5 + mobile | Playwright (Chromium desktop + Pixel 7) against a real API and database | **6 / 6 passed** |
 | Type checks | `tsc` (backend, frontend incl. e2e) | Pass |

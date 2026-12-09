@@ -37,7 +37,15 @@ const schema = z.object({
   SESSION_ABSOLUTE_HOURS: z.coerce.number().int().positive().default(12),
   LOGIN_MAX_ATTEMPTS: z.coerce.number().int().positive().default(5),
   LOGIN_LOCK_MINUTES: z.coerce.number().int().positive().default(15),
-  TRUST_PROXY: bool(false),
+  /**
+   * How many reverse proxies sit in front of the API: false/0 = none, true/1 = one (Nginx, Traefik),
+   * 2 = two (e.g. Vercel rewrite -> Render load balancer). Used to read the client IP from X-Forwarded-For.
+   */
+  TRUST_PROXY: z
+    .string()
+    .regex(/^(true|false|yes|no|\d)$/, 'TRUST_PROXY must be true, false or a number of proxy hops (0-9)')
+    .optional()
+    .transform((v) => (v === undefined || v === 'false' || v === 'no' ? 0 : v === 'true' || v === 'yes' ? 1 : Number(v))),
   ENABLE_SWAGGER: bool(false),
   COOKIE_SECURE: bool(false),
   EVENT_TIMEZONE: z.string().default('Africa/Lagos'),
@@ -67,7 +75,7 @@ export function loadEnv(source: NodeJS.ProcessEnv = process.env): AppEnv {
   }
   const env = parsed.data;
   if (env.NODE_ENV === 'production') {
-    if (/change|example|secret|dev/i.test(env.SESSION_SECRET)) {
+    if (/change.?me|example|secret|^dev/i.test(env.SESSION_SECRET)) {
       throw new Error('SESSION_SECRET looks like an example value. Generate a random secret for production.');
     }
   }

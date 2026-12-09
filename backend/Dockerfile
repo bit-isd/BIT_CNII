@@ -2,7 +2,9 @@
 # ---------------------------------------------------------------------------
 # BIT–CNII 2026 API — multi-stage build
 #   build    : compiles the API and the seed; also used by the one-off "migrate" service
-#   runtime  : minimal production image, runs as the non-root "node" user
+#   runtime  : minimal production image, runs as the non-root "node" user (docker compose)
+#   render   : image for Render (last stage, so Render builds it by default): migrates on start,
+#              then runs the API as "node"; see docs/DEPLOY_RENDER_VERCEL.md
 # ---------------------------------------------------------------------------
 ARG NODE_IMAGE=node:22-bookworm-slim
 
@@ -46,3 +48,12 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||3000)+'/api/v1/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 CMD ["node", "dist/main.js"]
+
+# Render builds the last stage. It has no pre-deploy step on the free plan, so this image applies
+# migrations at start-up and therefore keeps the Prisma CLI (dev dependencies) from the build stage.
+FROM build AS render
+ENV NODE_ENV=production \
+    UPLOAD_DIR=/app/uploads
+RUN mkdir -p /app/uploads && chown node:node /app/uploads
+EXPOSE 10000
+CMD ["sh", "scripts/render-start.sh"]
